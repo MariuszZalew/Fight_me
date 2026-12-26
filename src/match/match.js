@@ -33,6 +33,8 @@ export class Match {
     this.save = save;
     this.mode = 'solo';
     this.difficulty = save.difficulty || 'warrior';
+    // The fighter whose record is saved. Local two player matches save the better one.
+    this.localPlayer = 0;
     this.screen = 'title';
     this.phase = 'idle';
     this.paused = false;
@@ -125,6 +127,7 @@ export class Match {
       const [first, second] = this.fighters;
       const winner = first.hp === second.hp ? null : first.hp > second.hp ? 0 : 1;
       this.triggerRoundEnd(winner, 'TIME UP');
+      return;
     }
     for (let i = 0; i < 2; i++) {
       const fighter = this.fighters[i];
@@ -225,7 +228,10 @@ export class Match {
     this.screen = 'result';
     if (this.mode === 'solo' && winner === 0) this.save.wins++;
     const [first, second] = this.fighters;
-    const bestCombo = Math.max(first.stats.maxCombo, second.stats.maxCombo);
+    const bestCombo =
+      this.mode === 'two'
+        ? Math.max(first.stats.maxCombo, second.stats.maxCombo)
+        : this.fighters[this.localPlayer].stats.maxCombo;
     if (bestCombo > this.save.bestCombo) this.save.bestCombo = bestCombo;
     this.feedback.resultShown(winner);
   }
@@ -308,6 +314,7 @@ export class Match {
     if (this.screen !== 'fight') return false;
     this.paused = Boolean(paused);
     if (this.paused) this.input.releaseAll();
+    else this.input.clearBuffers();
     return true;
   }
 

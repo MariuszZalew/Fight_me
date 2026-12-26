@@ -1,14 +1,14 @@
 // Movement of a fighter body: friction, gravity, landing, arena walls and separation.
 import { ARENA_HALF_WIDTH } from '../config/constants.js';
-import { clamp } from '../core/math.js';
+import { clamp, decay } from '../core/math.js';
 
 export function integrateBody(match, fighter, dt, friction = 10) {
   if (fighter.grounded) {
-    fighter.vx *= Math.exp(-friction * dt);
+    fighter.vx *= decay(friction, dt);
   } else {
     const gravity = fighter.state === 'attack' && fighter.move && fighter.move.air ? 15 : 27;
     fighter.vy -= gravity * dt;
-    fighter.vx *= Math.exp(-0.9 * dt);
+    fighter.vx *= decay(0.9, dt);
     fighter.y += fighter.vy * dt;
     if (fighter.y <= 0) land(match, fighter);
   }

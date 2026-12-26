@@ -59,6 +59,64 @@ test('a confirmed key and a repeated key push no action', () => {
   press('Space', 'keyup');
 });
 
+test.each(['ctrlKey', 'metaKey', 'altKey'])('a shortcut with %s is left alone', (modifier) => {
+  const input = new InputState();
+  const spies = callbacks();
+  bindKeyboard(input, spies);
+  for (const code of ['KeyD', 'KeyM', 'KeyP', 'Space']) {
+    expect(press(code, 'keydown', { [modifier]: true }).defaultPrevented).toBe(false);
+  }
+  expect(input.held.size).toBe(0);
+  expect(spies.onMute).not.toHaveBeenCalled();
+  expect(spies.onPause).not.toHaveBeenCalled();
+  expect(spies.onConfirm).not.toHaveBeenCalled();
+});
+
+test('a key held before Ctrl is still released', () => {
+  const input = new InputState();
+  bindKeyboard(input, callbacks());
+  press('KeyD');
+  press('KeyD', 'keyup', { ctrlKey: true });
+  expect(input.held.has('KeyD')).toBe(false);
+});
+
+const pressOn = (element, code) => {
+  const event = new KeyboardEvent('keydown', { code, cancelable: true, bubbles: true });
+  element.dispatchEvent(event);
+  return event;
+};
+
+test.each(['input', 'textarea', 'select'])('typing into a %s reaches no game key', (tag) => {
+  const input = new InputState();
+  const spies = callbacks();
+  bindKeyboard(input, spies);
+  const field = document.body.appendChild(document.createElement(tag));
+  for (const code of ['KeyW', 'KeyJ', 'KeyM', 'KeyP', 'Enter', 'Space', 'Escape']) {
+    expect(pressOn(field, code).defaultPrevented).toBe(false);
+  }
+  expect(input.held.size).toBe(0);
+  expect(input.consume(0, ['jump', 'light'])).toBeNull();
+  expect(spies.onMute).not.toHaveBeenCalled();
+  expect(spies.onPause).not.toHaveBeenCalled();
+  expect(spies.onConfirm).not.toHaveBeenCalled();
+});
+
+test('Space and Enter belong to a focused button, other keys work', () => {
+  const input = new InputState();
+  const spies = callbacks();
+  bindKeyboard(input, spies);
+  const label = document.querySelector('#btn-start .cta-text');
+  for (const code of ['Space', 'Enter']) {
+    expect(pressOn(label, code).defaultPrevented).toBe(false);
+  }
+  expect(spies.onConfirm).not.toHaveBeenCalled();
+  expect(input.held.size).toBe(0);
+  expect(pressOn(label, 'KeyM').defaultPrevented).toBe(false);
+  expect(pressOn(label, 'KeyJ').defaultPrevented).toBe(true);
+  expect(spies.onMute).toHaveBeenCalledTimes(1);
+  expect(input.consume(0, ['light'])).toBe('light');
+});
+
 test('touch buttons hold directions and push actions', () => {
   const input = new InputState();
   const spies = callbacks();

@@ -1,6 +1,6 @@
 // Menu buttons, screen visibility, mode/difficulty selection, sound and quality labels.
 import { byId } from './dom.js';
-import { PAUSE_ICON, soundIcon } from './icons.js';
+import { MENU_ICON, PAUSE_ICON, soundIcon } from './icons.js';
 
 const setHidden = (id, hidden) => byId(id).classList.toggle('hidden', hidden);
 
@@ -39,6 +39,10 @@ export function bindMenus(handlers) {
   onClick('btn-quality-pause', handlers.quality);
   onClick('btn-close-pause', handlers.resume);
   onClick('btn-fullscreen', handlers.fullscreen);
+  // A button left focused by the mouse would take Space away from the game.
+  document.addEventListener('click', (event) => {
+    if (event.detail > 0) document.activeElement?.closest('button')?.blur();
+  });
 }
 
 export function toggleFullscreen(showToast) {
@@ -67,6 +71,9 @@ export function showMenuSelections(mode, difficulty, isTouch) {
     button.disabled = mode === 'two';
   }
   byId('difficulty-row').classList.toggle('dimmed', mode === 'two');
+  setHidden('difficulty-row', mode === 'online');
+  setHidden('btn-start', mode === 'online');
+  setHidden('online-panel', mode !== 'online');
 }
 
 export function showSettings(muted, quality) {
@@ -108,6 +115,22 @@ export function showResultScreen() {
 }
 
 export const isResultScreenOpen = () => !byId('result-screen').classList.contains('hidden');
+
+// An online fight cannot stop, so its dialog is a menu and not a pause.
+export function setPauseOnline(online) {
+  const setLabel = (id, text) => byId(id).setAttribute('aria-label', text);
+  setHidden('btn-restart', online);
+  byId('pause-screen').classList.toggle('see-through', online);
+  byId('pause-kicker').textContent = online ? 'THE FIGHT GOES ON' : 'MATCH SUSPENDED';
+  byId('pause-title').textContent = online ? 'MENU' : 'PAUSED';
+  byId('pause-hint').textContent = online ? 'ESC / P TO CLOSE' : 'ESC / P TO RESUME';
+  byId('btn-resume').firstElementChild.textContent = online ? 'BACK TO FIGHT' : 'RESUME FIGHT';
+  byId('btn-quit').firstElementChild.textContent = online ? 'LEAVE MATCH' : 'QUIT TO TITLE';
+  byId('btn-pause').innerHTML = online ? MENU_ICON : PAUSE_ICON;
+  setLabel('pause-screen', online ? 'Match menu' : 'Game paused');
+  setLabel('btn-pause', online ? 'Open menu' : 'Pause game');
+  setLabel('btn-close-pause', online ? 'Close menu' : 'Resume game');
+}
 
 export const setPauseVisible = (visible) => setHidden('pause-screen', !visible);
 

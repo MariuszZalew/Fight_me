@@ -8,6 +8,7 @@
 .right .name-row{flex-direction:row-reverse}
 .fighter-name{font-family:var(--font-display);font-size:clamp(17px,2.2vw,25px);letter-spacing:1.5px;line-height:1;text-shadow:0 2px 10px rgba(0,0,0,.8)}
 .fighter-title{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--c-muted);margin-left:6px}
+.you-tag{display:inline-block;margin-left:7px;padding:2px 6px 1px;background:#ffd166;color:#1a0d08;font-size:11px;font-weight:700;letter-spacing:1px;line-height:1.1;transform:skewX(-10deg);vertical-align:2px}
 .pips{display:flex;gap:7px;align-items:center}
 .pip{width:11px;height:11px;display:inline-block;transform:rotate(45deg);background:rgba(12,14,24,.8);border:1.5px solid rgba(246,196,83,.55);box-shadow:0 0 0 1px rgba(0,0,0,.5)}
 .pip.won{background:var(--c-gold);box-shadow:0 0 12px rgba(246,196,83,.9)}
@@ -44,7 +45,12 @@
 #timer{font-family:var(--font-display);font-size:27px;color:#fff3d6;line-height:1}
 #timer.low{color:#ff4d3d;animation:furyPulse .35s infinite alternate}
 #round-label{font-size:11px;font-weight:700;letter-spacing:2px;color:#f3d59a;margin-top:4px;text-shadow:0 2px 6px #000;white-space:nowrap}
+#ping{margin-top:3px;padding:0 6px;background:rgba(10,12,20,.72);font-size:11px;font-weight:700;letter-spacing:1px;line-height:1.2;color:#d6cdd6;white-space:nowrap}
 .hud-btns{display:flex;gap:8px;margin-top:7px;pointer-events:auto}
 .icon-btn{width:44px;height:44px;border-radius:50%;background:rgba(14,17,28,.78);border:1px solid rgba(255,220,160,.38);display:flex;align-items:center;justify-content:center;color:#f7e7c4;transition:transform .12s,background .12s;backdrop-filter:blur(4px)}
 .icon-btn:hover{background:rgba(42,48,70,.9)}
 .icon-btn:active{transform:scale(.92)}
+
+/* Sits just under the round buttons, clear of the health bars and the touch buttons. */
+#waiting-strip{position:absolute;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 150px);transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:9px;padding:9px 18px;background:rgba(10,12,20,.92);border:1px solid rgba(255,196,80,.6);font-size:15px;font-weight:700;letter-spacing:2px;color:#ffe8b0;white-space:nowrap;pointer-events:none}
+#waiting-strip .fx-dot{animation:waitPulse .8s ease-in-out infinite alternate}

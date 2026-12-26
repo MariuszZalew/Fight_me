@@ -45,9 +45,19 @@
   .menu-block{gap:4px}
   .menu-label{display:none}
   .mode-btn,.diff-btn{min-height:44px}
+  .online-view,#online-room{gap:8px;min-height:122px}
+  .online-view .menu-label{display:flex}
+  .room-row{min-height:46px}
+  #online-status{margin-top:2px}
   .dpad{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px)}
   .touch-actions{grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,46px)}
   .hud-top{padding-top:5px}
+  #waiting-strip{top:auto;bottom:max(14px,env(safe-area-inset-bottom))}
+  /* The buttons come before the stats, or they start below the screen. */
+  #result-screen .modal-panel{display:flex;flex-direction:column;padding:14px 20px}
+  #result-title{font-size:34px;margin-bottom:4px}
+  #result-sub{margin-bottom:12px}
+  #result-stats{order:1;margin:14px 0 0}
   body.in-fight #tutorial-strip{display:none!important}
   #ult-banner{top:18%;padding:4px 16px}
   #ult-title{font-size:24px}
@@ -55,4 +65,6 @@
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  /* The banner animation ends invisible, so it keeps its full duration. */
+  #announce.pop{animation-duration:var(--dur,1.2s)!important}
 }

@@ -23,6 +23,7 @@ export class AudioEngine {
     this.mode = 'title';
     this.intensity = 0.3;
     this.step = 0;
+    this.noiseCount = 0;
     this.nextNote = 0;
     this.timer = null;
   }
@@ -119,7 +120,7 @@ export class AudioEngine {
     source.connect(filter);
     filter.connect(gain);
     gain.connect(output || this.sfx);
-    source.start(start, (hashInt(this.step++) % 500) / 1000);
+    source.start(start, (hashInt(this.noiseCount++) % 500) / 1000);
     source.stop(start + duration + 0.02);
   }
 

@@ -17,6 +17,7 @@ vi.mock('three/addons/postprocessing/EffectComposer.js', () => ({
   EffectComposer: class {
     addPass() {}
     setSize = vi.fn();
+    setPixelRatio = vi.fn();
     render = vi.fn();
   },
 }));
@@ -57,6 +58,12 @@ describe('Stage', () => {
     expect(stage.renderer.setPixelRatio).toHaveBeenLastCalledWith(1);
     expect(stage.renderer.render).toHaveBeenCalledWith(stage.scene, stage.camera);
     expect(stage.composer.render).not.toHaveBeenCalled();
+  });
+
+  test('a quality switch also sets the pixel ratio of the composer', () => {
+    const stage = new Stage({}, 'low');
+    stage.setQuality('high');
+    expect(stage.composer.setPixelRatio).toHaveBeenLastCalledWith(1.75);
   });
 
   test('resize never goes below one pixel', () => {

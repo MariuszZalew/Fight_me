@@ -1,7 +1,8 @@
 # Fight_me
 
 **Cinder Ring** is a 3D arena fighter for the browser, built with [Three.js](https://threejs.org).
-Fight the CPU or a second player on the same keyboard. The first fighter to win two rounds wins.
+Fight the CPU, a second player on the same keyboard, or a friend online. The first fighter to win
+two rounds wins.
 
 ## Run
 
@@ -19,7 +20,7 @@ no server needed.
 
 ## Controls
 
-| Action              | 1P vs CPU       | 2P: player 1 | 2P: player 2      |
+| Action              | 1P, online      | 2P: player 1 | 2P: player 2      |
 | ------------------- | --------------- | ------------ | ----------------- |
 | Move                | A / D, arrows   | A / D        | Left / Right      |
 | Jump                | W, Up, Space    | W            | Up                |
@@ -31,7 +32,21 @@ no server needed.
 | Dash (or tap twice) | Shift           | Left Shift   | Right Shift, `.`  |
 
 Esc or P pauses, M mutes, Space or Enter starts a match and a rematch.
-Touch devices get on-screen buttons (1P only). Tap Guard just before a hit to parry.
+Touch devices get on-screen buttons (1P and online). Tap Guard just before a hit to parry.
+
+## Play online
+
+1. Both players select **Online 1v1** on the title screen.
+2. One player selects **Create room** and sends the five-character code to the other player.
+3. The other player enters the code and selects **Join**. The match starts on its own.
+
+The player who creates the room is KAI, the other player is RAZ. Esc opens the menu, but the fight
+goes on. A rematch starts when both players ask for it. The fight waits while the tab of a player is
+hidden, and ends after 30 seconds.
+
+The browsers connect to each other with [PeerJS](https://peerjs.com) and its public servers, so both
+players need internet access. The input travels directly between the players, or through a PeerJS
+relay when no direct path exists. Some company networks block such connections.
 
 ## Architecture
 
@@ -39,6 +54,7 @@ Imports only go downwards:
 
 ```
 main -> app -> ui, render, audio, input
+        app -> net -> input, config, core
         app -> match -> combat -> config, core
 ```
 
@@ -48,6 +64,7 @@ main -> app -> ui, render, audio, input
 | `src/main.js` | Boot and WebGL fallback                                             |
 | `src/app/`    | Wiring, frame loop, save data, combat feedback, `window.__game`     |
 | `src/match/`  | Round flow: intro, fight, KO, time up, best of three, pause         |
+| `src/net/`    | Online play: PeerJS connection, messages, lockstep, session         |
 | `src/combat/` | Fighters, movement, attacks, hits, projectiles, CPU                 |
 | `src/config/` | Moves, fighters, difficulties, key bindings, tuning values          |
 | `src/core/`   | Seeded random numbers and maths helpers                             |
@@ -60,6 +77,22 @@ main -> app -> ui, render, audio, input
 
 `config`, `core`, `combat` and `match` do not use the DOM, Three.js or audio. They report what
 happened through `match.feedback`, so the whole fight runs in tests without a browser.
+
+### How online play works
+
+Both browsers run the same `Match` in lockstep. They exchange only the input of each 60 Hz tick, and
+a tick runs when the input of both players is there. The local input takes effect 3 to 12 ticks
+later, which hides the travel time. The host measures the connection and sets this delay.
+
+The fight rules must therefore give the same result in every browser:
+
+- Do not use `Math.random`, the clock or the frame time in `src/combat` and `src/match`. `match.rng`
+  is for the CPU only.
+- Use `decay` from `src/core/math.js` and not `Math.exp`, which browsers may round differently.
+- After a change of the rules or the messages, increase `PROTOCOL_VERSION` in `src/net/protocol.js`,
+  so that players with different versions get a clear message.
+
+Every 60 ticks the browsers compare a hash of the fight. If it differs, the match ends.
 
 ## How to extend
 
@@ -77,7 +110,8 @@ To give the move its own button instead of a place in the chain, do this after s
 
 1. Add the action with its keys to all three layouts in `src/config/key-bindings.js`. Add the keys
    to `GAME_KEYS` if the browser uses them.
-2. Add the action to the action list in `pushBoundActions` in `src/input/keyboard.js`.
+2. Add the action to the action list in `pushBoundActions` in `src/input/keyboard.js` and to
+   `ACTIONS` in `src/net/protocol.js`, or online play drops it.
 3. In `src/combat/fighter-controller.js`, add the action to `NEUTRAL_ACTIONS` and start the move in
    `startBufferedAction`. The order of the list is the priority.
 4. To allow it out of a dash and out of another attack, add the action to `ATTACK_ACTIONS` in the

@@ -85,6 +85,8 @@ export class Stage {
       for (const material of materials) material.needsUpdate = true;
     });
     this.renderer.setPixelRatio(pixelRatioFor(quality));
+    // The composer keeps its own copy of the ratio.
+    this.composer.setPixelRatio(pixelRatioFor(quality));
   }
 
   resize(width, height) {

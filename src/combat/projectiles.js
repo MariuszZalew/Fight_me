@@ -69,6 +69,8 @@ function clashWithOthers(match, projectile) {
 function hitTarget(match, projectile) {
   const target = match.fighters[projectile.owner === 0 ? 1 : 0];
   const touches =
+    match.phase !== 'roundEnd' &&
+    match.phase !== 'matchEnd' &&
     target.state !== 'ko' &&
     Math.abs(projectile.x - target.x) < 0.66 &&
     projectile.y > target.y + 0.12 &&
@@ -79,6 +81,7 @@ function hitTarget(match, projectile) {
   const result = resolveHit(match, shooter, target, projectile.move, sourceX, true, false);
   if (result === 'parry') {
     projectile.owner = target.id;
+    projectile.color = target.color;
     projectile.vx = -projectile.vx * 1.4;
     projectile.x += Math.sign(projectile.vx) * 0.95;
     projectile.life = 1.6;

@@ -51,6 +51,14 @@ describe('clean hits', () => {
     expect(p2.hp).toBe(865 - 50);
   });
 
+  test('a new combo restarts its damage total', () => {
+    const { match, p1, p2 } = duel();
+    resolveHit(match, p1, p2, MOVES.jab, p1.x, false);
+    p2.state = 'idle';
+    resolveHit(match, p1, p2, MOVES.jab, p1.x, false);
+    expect([p1.combo, p1.comboDmg]).toEqual([1, 50]);
+  });
+
   test('counter hit on a move in startup deals 18% more', () => {
     const { match, p1, p2, calls } = duel();
     p2.state = 'attack';

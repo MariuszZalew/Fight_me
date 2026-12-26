@@ -5,6 +5,11 @@ export function bindKeyboard(input, callbacks) {
   window.addEventListener(
     'keydown',
     (event) => {
+      // Shortcuts, text fields and a focused button keep their keys.
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.target.closest?.('input, textarea, select')) return;
+      const isConfirmKey = event.code === 'Space' || event.code === 'Enter';
+      if (isConfirmKey && event.target.closest?.('button')) return;
       if (GAME_KEYS.has(event.code)) event.preventDefault();
       if (event.repeat) return;
       callbacks.onGesture();
@@ -18,7 +23,7 @@ export function bindKeyboard(input, callbacks) {
         callbacks.onMute();
         return;
       }
-      if ((code === 'Space' || code === 'Enter') && callbacks.onConfirm(code)) return;
+      if (isConfirmKey && callbacks.onConfirm(code)) return;
       if (!input.enabled) return;
       pushBoundActions(input, code);
     },

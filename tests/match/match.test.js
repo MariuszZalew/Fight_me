@@ -3,6 +3,7 @@ import { test, expect, describe } from 'vitest';
 import { makeMatch, startFight, stepUntil, stepFor } from './make-match.js';
 import { createNullFeedback, FEEDBACK_METHODS } from '../../src/match/null-feedback.js';
 import { STEP } from '../../src/config/constants.js';
+import { MOVES } from '../../src/config/moves.js';
 
 const knockOut = (fighter) => Object.assign(fighter, { hp: 0, state: 'ko' });
 
@@ -114,6 +115,24 @@ describe('round flow', () => {
     expect(save).toMatchObject({ wins: 1, bestCombo: 4 });
   });
 
+  test('the solo best combo ignores the combos of the CPU', () => {
+    const { match, save, p2 } = startFight({ mode: 'solo' });
+    p2.stats.maxCombo = 9;
+    match.showResult(1);
+    expect(save.bestCombo).toBe(0);
+  });
+
+  test('time up ends the step: a strike in the same step changes nothing', () => {
+    const { match, p1, p2, calls } = startFight();
+    Object.assign(p1, { x: 0, hp: 60 });
+    Object.assign(p2, { x: 1.5, hp: 50, facing: -1, state: 'attack', move: MOVES.heavy });
+    p2.moveTime = MOVES.heavy.startup;
+    match.roundTimer = 0.01;
+    match.step(STEP);
+    expect([match.roundWinner, p1.hp, p1.state]).toEqual([0, 60, 'idle']);
+    expect(calls('hit')).toEqual([]);
+  });
+
   test('forceRoundWin only works while playing', () => {
     const { match, p2 } = makeMatch();
     match.startMatch();
@@ -133,6 +152,14 @@ describe('pause, title and attract mode', () => {
     expect(input.held.size).toBe(0);
     expect(match.setPaused(false)).toBe(true);
     expect(match.paused).toBe(false);
+  });
+
+  test('keys pressed in the pause menu are dropped on resume', () => {
+    const { match, input } = startFight();
+    match.setPaused(true);
+    input.pushAction(0, 'heavy');
+    match.setPaused(false);
+    expect(input.consume(0, ['heavy'])).toBeNull();
   });
 
   test('showTitle resets the field', () => {

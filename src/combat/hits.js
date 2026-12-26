@@ -81,6 +81,7 @@ function land(match, attacker, defender, move, pushDirection, isProjectile, isPu
   attacker.fury = Math.min(MAX_FURY, attacker.fury + (move.fury ?? 6));
   defender.flash = 1;
   defender.guardDelay = 1.4;
+  if (attacker.combo === 1) attacker.comboDmg = 0;
   attacker.comboDmg += damage;
   match.feedback.hit({ attacker, defender, move, isProjectile, isPulse, isCounter });
   match.hitstop = Math.max(match.hitstop, move.ult ? 0.042 : move.heavy ? 0.075 : 0.042);
