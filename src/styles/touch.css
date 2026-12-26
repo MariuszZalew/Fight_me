@@ -1,0 +1,21 @@
+/* On-screen touch buttons. */
+/* Touch controls */
+#touch-controls{position:absolute;left:0;right:0;bottom:0;z-index:9;display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));pointer-events:none}
+.dpad{display:grid;grid-template-columns:repeat(3,50px);grid-template-rows:repeat(3,50px);gap:4px;pointer-events:none}
+.tbtn{pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;background:rgba(15,19,32,.68);border:1.5px solid rgba(120,240,235,.35);color:#f4f6ff;font-family:var(--font-ui);font-weight:700;font-size:14px;letter-spacing:.6px;line-height:1;min-width:44px;min-height:44px;backdrop-filter:blur(4px);box-shadow:0 4px 14px rgba(0,0,0,.35);transition:transform .06s,background .06s}
+.tbtn small{font-size:10px;opacity:.72;margin-top:2px}
+.tbtn.pressed{transform:scale(.92);background:rgba(40,245,236,.38);border-color:#28f5ec;color:#fff;box-shadow:0 0 18px rgba(40,245,236,.55)}
+.dpad-up{grid-column:2;grid-row:1}
+.dpad-left{grid-column:1;grid-row:2}
+.dpad-right{grid-column:3;grid-row:2}
+.dpad-def{grid-column:2;grid-row:3;border-color:rgba(123,232,255,.55);font-size:12px}
+.touch-actions{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,52px);gap:6px;pointer-events:none;align-self:flex-end}
+.touch-actions .ult-btn{grid-column:2/4;background:linear-gradient(180deg,rgba(125,64,18,.82),rgba(70,28,10,.85));border-color:rgba(255,209,102,.75);color:#ffe8ad;font-family:var(--font-display);font-size:16px;letter-spacing:1px}
+.touch-actions .ult-btn.pressed{background:rgba(255,180,50,.85);color:#15100a}
+.touch-actions .ult-btn small{font-family:var(--font-ui)}
+.touch-actions [data-touch="special"]{grid-column:1;grid-row:1;border-color:rgba(255,150,60,.65)}
+.touch-actions [data-touch="light"]{grid-column:1;grid-row:2}
+.touch-actions [data-touch="heavy"]{grid-column:2;grid-row:2}
+.touch-actions [data-touch="dash"]{grid-column:3;grid-row:2;font-size:11px}
+body.in-fight #tutorial-strip{bottom:max(178px,calc(env(safe-area-inset-bottom) + 178px))}
+@media (pointer:fine) and (min-width:900px){body.in-fight #tutorial-strip{bottom:max(14px,env(safe-area-inset-bottom))}}

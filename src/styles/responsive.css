@@ -1,0 +1,58 @@
+/* Small screens, short landscape and reduced motion. */
+@media (max-width:700px){
+  .hud-top{gap:7px;padding-left:8px;padding-right:8px}
+  .fighter-title{display:none}
+  .name-row{margin-bottom:3px}
+  .fighter-name{font-size:16px}
+  .pip{width:9px;height:9px}
+  .hp-track{height:15px}
+  .center-hud{min-width:92px}
+  .timer-box{width:56px;height:46px}
+  #timer{font-size:22px}
+  #round-label{font-size:10px;letter-spacing:1px}
+  .hud-btns{gap:6px;margin-top:4px}
+  .icon-btn{width:44px;height:44px}
+  .guard-track{display:none}
+  .fury-label{font-size:9px;letter-spacing:.6px}
+  #title-screen{background:linear-gradient(180deg,rgba(8,10,17,.55) 0%,rgba(8,10,17,.84) 34%,rgba(8,10,17,.97) 60%)}
+  .title-inner{margin:auto auto 0;width:calc(100vw - 24px);padding-top:24px;gap:10px}
+  .brand-mark{width:44px;height:44px}
+  .brand{gap:10px}
+  .brand-kicker{font-size:10px;letter-spacing:2.5px}
+  .logo-main{font-size:42px}
+  .logo-sub{font-size:32px}
+  .tagline{font-size:11px;letter-spacing:1.4px}
+  .btn-primary{min-height:54px}
+  .btn-primary .cta-text{font-size:19px}
+  .combo-badge{top:27%}
+  .combo-num{font-size:40px}
+  .combo-rank{font-size:12px}
+  #announce{top:24%}
+  #tutorial-strip{font-size:11px;padding:6px 10px;max-width:94vw;white-space:normal;text-align:center;line-height:1.45}
+  body.in-fight #tutorial-strip{bottom:166px}
+  .modal-panel{padding:20px 16px}
+  #result-stats{gap:8px}
+  .stat-col{padding:10px}
+  .stat-line{font-size:12.5px}
+}
+
+@media (max-height:500px) and (orientation:landscape){
+  .title-inner{width:min(620px,94vw);padding:10px 0;gap:7px;margin-left:24px}
+  .brand-mark{width:40px;height:40px}
+  .logo-main{font-size:36px}.logo-sub{font-size:28px}.tagline{display:none}
+  #controls-grid{display:none}
+  .btn-primary{min-height:46px}
+  .menu-block{gap:4px}
+  .menu-label{display:none}
+  .mode-btn,.diff-btn{min-height:44px}
+  .dpad{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px)}
+  .touch-actions{grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,46px)}
+  .hud-top{padding-top:5px}
+  body.in-fight #tutorial-strip{display:none!important}
+  #ult-banner{top:18%;padding:4px 16px}
+  #ult-title{font-size:24px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

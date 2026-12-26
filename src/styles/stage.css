@@ -1,0 +1,15 @@
+/* Canvas, vignette, screen flash, letterbox and overdrive banner. */
+#game-root{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;background:radial-gradient(circle at 50% 35%,#6b1f26 0%,#241329 42%,#0b0d18 100%)}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block}
+#vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 48%,rgba(5,6,12,.58) 100%);z-index:2}
+#fx-flash{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;z-index:3}
+
+/* Letterbox & ultimate cinematic */
+.letterbox{position:absolute;left:0;right:0;height:0;background:#06070d;z-index:7;pointer-events:none;transition:height .24s cubic-bezier(.2,.8,.2,1)}
+#letterbox-top{top:0}
+#letterbox-bottom{bottom:0}
+body.in-cinematic .letterbox{height:10.5vh}
+#ult-banner{position:absolute;left:0;right:0;top:22%;z-index:8;pointer-events:none;opacity:0;transform:translateY(-14px) scale(.95);transition:opacity .18s ease,transform .22s ease;background:linear-gradient(90deg,transparent,rgba(10,12,20,.88) 22%,rgba(10,12,20,.88) 78%,transparent);border-top:1px solid rgba(255,196,80,.6);border-bottom:1px solid rgba(255,196,80,.6);padding:10px 20px 12px;text-align:center}
+#ult-banner.show{opacity:1;transform:translateY(0) scale(1)}
+#ult-title{font-family:var(--font-display);font-size:clamp(28px,5.2vw,60px);letter-spacing:3px;color:#ffe4a3;text-shadow:0 0 28px rgba(255,110,30,.75);font-style:italic}
+#ult-sub{font-weight:700;letter-spacing:4px;font-size:clamp(11px,1.4vw,15px);color:#ff8b4a;margin-top:2px}

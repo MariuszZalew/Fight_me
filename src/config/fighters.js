@@ -1,0 +1,46 @@
+// Identity, texts, colours and rig look of the two fighters, indexed by fighter id.
+
+export const FIGHTER_PROFILES = [
+  {
+    id: 0,
+    name: 'KAI',
+    title: 'SOLARIS VANGUARD',
+    color: 0x28f5ec,
+    cssColor: '#28f5ec',
+    startX: -3.4,
+    facing: 1,
+    overdriveTitle: 'SOLAR OVERDRIVE',
+    overdriveSubtitle: 'CELESTIAL JUDGEMENT',
+    winSubtitle: 'THE SHRINE BOWS TO THE VANGUARD',
+    resultColor: '#28f5ec',
+    attractX: -1.7,
+    rig: {
+      style: 'solar',
+      primary: 0x223244,
+      secondary: 0xe9e2cf,
+      accent: 0x28f5ec,
+      trim: 0xe0b256,
+    },
+  },
+  {
+    id: 1,
+    name: 'RAZ',
+    title: 'CRIMSON WRAITH',
+    color: 0xff4b24,
+    cssColor: '#ff4b24',
+    startX: 3.4,
+    facing: -1,
+    overdriveTitle: 'CRIMSON CATACLYSM',
+    overdriveSubtitle: 'HELLFIRE UNLEASHED',
+    winSubtitle: 'THE WRAITH CLAIMS THE CROWN',
+    resultColor: '#ff6b4a',
+    attractX: 1.7,
+    rig: {
+      style: 'wraith',
+      primary: 0x2b1c26,
+      secondary: 0xa82435,
+      accent: 0xff4b24,
+      trim: 0xd8a24a,
+    },
+  },
+];
