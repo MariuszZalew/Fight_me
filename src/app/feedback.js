@@ -229,7 +229,7 @@ export function createFeedback(game) {
       announcer.hideUltBanner();
       if (reason !== 'K.O.' && reason !== 'DOUBLE K.O.') {
         audio.announce(false);
-        announcer.announce('TIME UP', reason, 1.5);
+        announcer.announce('TIME UP', '', 1.5);
         return;
       }
       const [first, second] = game.match.fighters;
@@ -243,7 +243,9 @@ export function createFeedback(game) {
     },
 
     roundAwarded(winnerIndex) {
-      if (winnerIndex === null) {
+      if (winnerIndex === null && game.match.fighters.some((fighter) => fighter.hp > 0)) {
+        announcer.announce('DRAW', 'NO ONE GIVES AN INCH', 2);
+      } else if (winnerIndex === null) {
         announcer.announce('DOUBLE K.O.', 'NO ONE GIVES AN INCH', 2);
       } else {
         const winner = game.match.fighters[winnerIndex];
@@ -259,7 +261,7 @@ export function createFeedback(game) {
     },
 
     resultShown(winnerIndex) {
-      renderResult(game.match.fighters, winnerIndex);
+      renderResult(game.match.fighters, winnerIndex, game.online.localId);
       game.persist();
       showResultScreen();
       audio.mode = 'title';

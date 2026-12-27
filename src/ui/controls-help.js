@@ -57,7 +57,7 @@ function twoPlayerGrid() {
 }
 
 export function renderControls(mode, save) {
-  const grid = mode === 'solo' ? soloGrid() : twoPlayerGrid();
+  const grid = mode === 'two' ? twoPlayerGrid() : soloGrid();
   byId('controls-grid').innerHTML = grid;
   byId('pause-controls').innerHTML = grid;
   renderCareerStats(save);

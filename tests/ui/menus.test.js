@@ -8,6 +8,7 @@ import {
   showFightScreens,
   showTitleScreens,
   showResultScreen,
+  setPauseOnline,
   setPauseVisible,
   setTouchControlsVisible,
 } from '../../src/ui/menus.js';
@@ -75,6 +76,45 @@ test('touch devices hide the two player button', () => {
   expect(document.querySelector('[data-mode="two"]').classList.contains('hidden')).toBe(true);
 });
 
+test('online mode swaps difficulty and start for the online panel', () => {
+  showMenuSelections('online', 'warrior', true);
+  const ids = ['difficulty-row', 'btn-start', 'online-panel'];
+  expect(document.querySelector('[data-mode="online"]').classList.contains('active')).toBe(true);
+  expect(ids.map(hidden)).toEqual([true, true, false]);
+  showMenuSelections('solo', 'warrior', false);
+  expect(ids.map(hidden)).toEqual([false, false, true]);
+  expect(document.querySelector('[data-diff="warrior"]').disabled).toBe(false);
+});
+
+test('the online menu says that the fight goes on, local play gets its texts back', () => {
+  const texts = () => [
+    byId('pause-kicker').textContent,
+    byId('pause-title').textContent,
+    byId('pause-hint').textContent,
+    byId('btn-resume').textContent,
+    byId('btn-quit').textContent,
+    byId('pause-screen').getAttribute('aria-label'),
+    byId('btn-pause').getAttribute('aria-label'),
+    byId('btn-close-pause').getAttribute('aria-label'),
+  ];
+  const local = texts();
+  setPauseOnline(true);
+  expect(hidden('btn-restart')).toBe(true);
+  expect(texts()).toEqual([
+    'THE FIGHT GOES ON',
+    'MENU',
+    'ESC / P TO CLOSE',
+    'BACK TO FIGHT',
+    'LEAVE MATCH',
+    'Match menu',
+    'Open menu',
+    'Close menu',
+  ]);
+  setPauseOnline(false);
+  expect(hidden('btn-restart')).toBe(false);
+  expect(texts()).toEqual(local);
+});
+
 test('settings labels follow mute and quality', () => {
   showSettings(true, 'low');
   expect(byId('btn-sound-title').textContent).toBe('SOUND OFF');
@@ -110,6 +150,11 @@ test('controls help lists solo keys and career stats', () => {
   expect(byId('controls-grid').querySelectorAll('.ctrl-pill')).toHaveLength(8);
   expect(byId('pause-controls').innerHTML).toBe(byId('controls-grid').innerHTML);
   expect(byId('career-stats').textContent).toBe('BEST COMBO 7 HITS   •   SOLO VICTORIES 2');
+});
+
+test('controls help shows the solo keys in online mode', () => {
+  renderControls('online', { bestCombo: 0, wins: 0 });
+  expect(byId('controls-grid').querySelectorAll('.ctrl-pill')).toHaveLength(8);
 });
 
 test('controls help lists both players in two player mode', () => {

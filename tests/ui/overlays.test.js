@@ -4,7 +4,7 @@ import { test, expect, beforeEach, vi } from 'vitest';
 import { PerspectiveCamera } from 'three';
 import { Announcer } from '../../src/ui/announcer.js';
 import { Popups } from '../../src/ui/popups.js';
-import { renderResult } from '../../src/ui/result-screen.js';
+import { renderResult, showRematchState } from '../../src/ui/result-screen.js';
 import { loadPage, byId } from './page.js';
 
 beforeEach(loadPage);
@@ -65,16 +65,41 @@ test('popups use a ring of twelve elements, rise and expire', () => {
   expect(byId('popup-layer').children[1].style.opacity).toBe('0');
 });
 
+const stats = { maxCombo: 3, parries: 1, damage: 200, specials: 2 };
+const fighters = [
+  { name: 'KAI', title: 'SOLARIS VANGUARD', cssColor: '#28f5ec', wins: 1, stats },
+  { name: 'RAZ', title: 'CRIMSON WRAITH', cssColor: '#ff4b24', wins: 2, stats },
+];
+
 test('result screen names the winner and lists both fighters', () => {
-  const stats = { maxCombo: 3, parries: 1, damage: 200, specials: 2 };
-  const fighters = [
-    { name: 'KAI', title: 'SOLARIS VANGUARD', cssColor: '#28f5ec', wins: 1, stats },
-    { name: 'RAZ', title: 'CRIMSON WRAITH', cssColor: '#ff4b24', wins: 2, stats },
-  ];
   renderResult(fighters, 1);
   expect(byId('result-title').textContent).toBe('RAZ WINS');
   expect(byId('result-title').style.color).toBe('rgb(255, 107, 74)');
   expect(byId('result-sub').textContent).toBe('CRIMSON WRAITH  •  MATCH 1 — 2');
   expect(byId('result-stats').querySelectorAll('.stat-col')).toHaveLength(2);
   expect(byId('result-stats').textContent).toContain('3 hits');
+});
+
+test('online result tells the local player victory or defeat', () => {
+  renderResult(fighters, 1, 1);
+  expect(byId('result-title').textContent).toBe('VICTORY');
+  expect(byId('result-sub').textContent).toBe('RAZ WINS  •  MATCH 1 — 2');
+  const winnerColor = byId('result-title').style.color;
+  renderResult(fighters, 1, 0);
+  expect(byId('result-title').textContent).toBe('DEFEAT');
+  expect(byId('result-title').style.color).not.toBe(winnerColor);
+});
+
+test('rematch button follows what both players asked for', () => {
+  const button = byId('btn-rematch');
+  const localText = button.textContent;
+  const state = () => [button.textContent, button.disabled, byId('rematch-status').textContent];
+  showRematchState('requested');
+  expect(state()).toEqual(['WAITING FOR OPPONENT…', true, '']);
+  showRematchState('wanted');
+  expect(state()).toEqual(['ACCEPT REMATCH', false, 'Your opponent wants a rematch.']);
+  showRematchState('gone', 'The connection dropped.');
+  expect(state()).toEqual(['REMATCH', true, 'The connection dropped.']);
+  showRematchState('ready');
+  expect(state()).toEqual([localText, false, '']);
 });

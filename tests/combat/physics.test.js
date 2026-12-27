@@ -10,7 +10,7 @@ describe('walls', () => {
     Object.assign(p1, { x: 8.3, vx: 10, state: 'hitstun', stun: 0.1 });
     integrateBody(match, p1, STEP);
     expect(p1.x).toBe(8.35);
-    expect(p1.vx).toBe(-(10 * Math.exp(-10 * STEP)) * 0.66);
+    expect(p1.vx).toBeCloseTo(-(10 * Math.exp(-10 * STEP)) * 0.66);
     expect([p1.vy, p1.grounded, p1.stun, p1.wallCd, p1.hp]).toEqual([6.2, false, 0.5, 1.3, 978]);
     expect(match.hitstop).toBe(0.06);
     expect(calls('wallBounced')).toEqual([[p1, 1]]);

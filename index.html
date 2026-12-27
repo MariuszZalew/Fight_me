@@ -29,7 +29,7 @@
     <div class="hud-top">
       <div class="fighter-hud left">
         <div class="name-row">
-          <div><span class="fighter-name" style="color:#5ffbf3">KAI</span><span class="fighter-title">SOLARIS VANGUARD</span></div>
+          <div><span class="fighter-name" style="color:#5ffbf3">KAI</span><span class="you-tag hidden" id="p1-you">YOU</span><span class="fighter-title">SOLARIS VANGUARD</span></div>
           <div class="pips" id="p1-pips"><span class="pip"></span><span class="pip"></span></div>
         </div>
         <div class="hp-frame"><div class="hp-track"><div class="hp-ghost" id="p1-ghost"></div><div class="hp-fill" id="p1-hp"></div><div class="hp-shine"></div></div></div>
@@ -40,6 +40,7 @@
       <div class="center-hud">
         <div class="timer-box"><span id="timer">60</span></div>
         <div id="round-label">ROUND 1</div>
+        <div id="ping" class="hidden"></div>
         <div class="hud-btns">
           <button class="icon-btn" id="btn-pause" aria-label="Pause game"></button>
           <button class="icon-btn" id="btn-mute" aria-label="Mute audio"></button>
@@ -48,7 +49,7 @@
 
       <div class="fighter-hud right">
         <div class="name-row">
-          <div><span class="fighter-name" style="color:#ff8b63">RAZ</span><span class="fighter-title">CRIMSON WRAITH</span></div>
+          <div><span class="fighter-name" style="color:#ff8b63">RAZ</span><span class="you-tag hidden" id="p2-you">YOU</span><span class="fighter-title">CRIMSON WRAITH</span></div>
           <div class="pips" id="p2-pips"><span class="pip"></span><span class="pip"></span></div>
         </div>
         <div class="hp-frame"><div class="hp-track"><div class="hp-ghost" id="p2-ghost"></div><div class="hp-fill" id="p2-hp"></div><div class="hp-shine"></div></div></div>
@@ -65,6 +66,7 @@
 
   <div id="ult-banner"><div id="ult-title">SOLAR OVERDRIVE</div><div id="ult-sub">KAI • CELESTIAL JUDGEMENT</div></div>
   <div id="popup-layer"></div>
+  <div id="waiting-strip" class="hidden" role="status"><span class="fx-dot"></span><span>WAITING FOR OPPONENT…</span></div>
 
   <div id="touch-controls" class="hidden">
     <div class="dpad">
@@ -102,7 +104,8 @@
         <div class="menu-label"><span>GAME MODE</span><span id="mode-note">3 ROUNDS MAX • FIRST TO 2</span></div>
         <div class="seg-row">
           <button class="mode-btn active" data-mode="solo"><span>1P vs CPU</span></button>
-          <button class="mode-btn" data-mode="two"><span>Local 2P (Keyboard)</span></button>
+          <button class="mode-btn" data-mode="two"><span>Local 2P</span></button>
+          <button class="mode-btn" data-mode="online"><span>Online 1v1</span></button>
         </div>
       </div>
 
@@ -116,6 +119,28 @@
       </div>
 
       <button class="btn-primary" id="btn-start"><span class="cta-text">ENTER THE RING</span><span class="cta-key">SPACE / ENTER</span></button>
+
+      <div id="online-panel" class="hidden" role="group" aria-label="Online 1v1">
+        <div class="online-view" id="online-lobby">
+          <button class="btn-primary" id="btn-create-room"><span class="cta-text">CREATE ROOM</span></button>
+          <form class="menu-block" id="join-form">
+            <label class="menu-label" for="join-code">JOIN WITH A ROOM CODE</label>
+            <div class="seg-row">
+              <div class="code-field"><input id="join-code" type="text" maxlength="16" placeholder="ROOM CODE" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="online-status-text"></div>
+              <button class="seg-btn" id="btn-join-room" type="submit"><span>JOIN</span></button>
+            </div>
+          </form>
+        </div>
+        <div class="online-view hidden" id="online-room">
+          <div class="menu-label">ROOM CODE</div>
+          <div class="room-row">
+            <output id="room-code"></output>
+            <button class="seg-btn" id="btn-copy-code" type="button"><span id="copy-label" aria-live="polite">COPY</span></button>
+          </div>
+          <button class="seg-btn" id="btn-cancel-room" type="button"><span>CANCEL</span></button>
+        </div>
+        <div id="online-status" role="status" aria-live="polite"><span class="fx-dot"></span><span id="online-status-text"></span></div>
+      </div>
 
       <div id="controls-grid"></div>
 
@@ -134,8 +159,8 @@
   <section id="pause-screen" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Game paused">
     <div class="modal-panel">
       <button class="modal-close" id="btn-close-pause" aria-label="Resume game">&times;</button>
-      <div class="modal-kicker">MATCH SUSPENDED</div>
-      <h2 class="modal-title">PAUSED</h2>
+      <div class="modal-kicker" id="pause-kicker">MATCH SUSPENDED</div>
+      <h2 class="modal-title" id="pause-title">PAUSED</h2>
       <div class="modal-actions">
         <button class="btn-menu primary" id="btn-resume"><span>RESUME FIGHT</span></button>
         <button class="btn-menu" id="btn-restart"><span>RESTART MATCH</span></button>
@@ -143,7 +168,7 @@
         <button class="btn-menu" id="btn-quality-pause"><span>FX: HIGH</span></button>
         <button class="btn-menu danger" id="btn-quit"><span>QUIT TO TITLE</span></button>
       </div>
-      <div class="menu-label" style="margin-bottom:6px">MOVES &amp; CONTROLS <span>ESC / P TO RESUME</span></div>
+      <div class="menu-label" style="margin-bottom:6px">MOVES &amp; CONTROLS <span id="pause-hint">ESC / P TO RESUME</span></div>
       <div id="pause-controls"></div>
       <p class="modal-note">Tips: Tap Guard just before a hit lands to <b>Parry</b> (reflects fireballs!). Heavy launches airborne foes for juggles. Special cancels after a clean hit. Dash grants brief invulnerability.</p>
     </div>
@@ -155,10 +180,19 @@
       <h2 class="modal-title" id="result-title">KAI WINS</h2>
       <div id="result-sub"></div>
       <div id="result-stats"></div>
+      <div id="rematch-status" role="status"></div>
       <div class="modal-actions" style="margin-bottom:0">
         <button class="btn-menu primary" id="btn-rematch"><span>REMATCH &nbsp; (SPACE)</span></button>
         <button class="btn-menu" id="btn-title"><span>BACK TO TITLE SCREEN</span></button>
       </div>
+    </div>
+  </section>
+
+  <section id="online-notice" class="modal-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="notice-title" aria-describedby="notice-text">
+    <div class="modal-panel">
+      <h2 class="modal-title" id="notice-title"></h2>
+      <p id="notice-text"></p>
+      <button class="btn-menu primary" id="btn-notice-title"><span>BACK TO TITLE SCREEN</span></button>
     </div>
   </section>
 

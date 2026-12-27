@@ -80,7 +80,7 @@ test('knock out stops the cinematic, shakes and announces', () => {
 test('time up announces without shaking', () => {
   feedback.roundEnded('TIME UP');
   expect(names()).toEqual(['hideUltBanner', 'audio.announce', 'announce']);
-  expect(calls('announce')[0]).toEqual(['TIME UP', 'TIME UP', 1.5]);
+  expect(calls('announce')[0]).toEqual(['TIME UP', '', 1.5]);
 });
 
 test('no popups on the title screen', () => {
@@ -119,4 +119,13 @@ test('result and title screens switch the music back', () => {
   feedback.titleShown();
   expect(names()).toContain('cameraRig.resetYaw');
   expect(byId('title-screen').classList.contains('hidden')).toBe(false);
+});
+
+test('equal health at time up is announced as a draw, not a double knock out', () => {
+  feedback.roundAwarded(null);
+  expect(calls('announce')[0][0]).toBe('DRAW');
+  log.length = 0;
+  for (const fighter of game.match.fighters) fighter.hp = 0;
+  feedback.roundAwarded(null);
+  expect(calls('announce')[0][0]).toBe('DOUBLE K.O.');
 });

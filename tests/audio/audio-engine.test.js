@@ -82,7 +82,7 @@ test('a heavy hit plays two tones and one noise burst', () => {
   expect(audio.ctx.oscillators).toHaveLength(2);
   expect(audio.ctx.sources).toHaveLength(1);
   expect(audio.ctx.oscillators[0].frequency.setValueAtTime).toHaveBeenCalledWith(140, 0);
-  expect(audio.step).toBe(1);
+  expect(audio.step).toBe(0);
 });
 
 test('muting silences effects and ramps the master gain', () => {
@@ -105,4 +105,13 @@ test('the scheduler looks ahead and plays nothing while paused', () => {
   audio.ctx.currentTime = audio.nextNote;
   audio.schedule();
   expect(audio.ctx.oscillators.length).toBeGreaterThan(0);
+});
+
+test('noise bursts start at different offsets and do not move the music step', () => {
+  const audio = unlocked();
+  audio.hit(true);
+  audio.hit(true);
+  const [first, second] = audio.ctx.sources.map((source) => source.start.mock.calls[0][1]);
+  expect(first).not.toBe(second);
+  expect(audio.step).toBe(0);
 });

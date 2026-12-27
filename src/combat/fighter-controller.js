@@ -1,6 +1,7 @@
 // Per-step state machine of a fighter: timers, stun, dash, attacks, chaining and movement.
 import { OVERDRIVE_FINISHER } from '../config/moves.js';
 import {
+  ARENA_HALF_WIDTH,
   DASH_SPEED,
   JUMP_VELOCITY,
   MAX_FURY,
@@ -8,6 +9,7 @@ import {
   SPECIAL_COST,
 } from '../config/constants.js';
 import { startDash, startMove, tryStartAction, warnFury } from './actions.js';
+import { clamp, decay } from '../core/math.js';
 import { meleeCheck } from './hits.js';
 import { integrateBody } from './physics.js';
 import { spawnProjectile } from './projectiles.js';
@@ -53,8 +55,8 @@ export function updateFighterPassive(match, fighter, dt) {
   if (!fighter.grounded || fighter.state === 'ko' || fighter.state === 'hitstun') {
     integrateBody(match, fighter, dt, fighter.grounded ? 5 : 0.8);
   } else {
-    fighter.vx *= Math.exp(-10 * dt);
-    fighter.x += fighter.vx * dt;
+    fighter.vx *= decay(10, dt);
+    fighter.x = clamp(fighter.x + fighter.vx * dt, -ARENA_HALF_WIDTH, ARENA_HALF_WIDTH);
   }
   if (fighter.state === 'hitstun' && fighter.grounded) {
     fighter.stun -= dt;
@@ -96,7 +98,7 @@ function updateHitstun(match, fighter, dt) {
 
 function updateGuardBreak(match, fighter, dt) {
   fighter.stun -= dt;
-  fighter.vx *= Math.exp(-9 * dt);
+  fighter.vx *= decay(9, dt);
   integrateBody(match, fighter, dt);
   if (fighter.stun <= 0) {
     fighter.state = 'idle';
@@ -228,7 +230,7 @@ function updateNeutral(match, fighter, held, dt, isCpu) {
     } else {
       fighter.blockTime += dt;
     }
-    fighter.vx *= Math.exp(-16 * dt);
+    fighter.vx *= decay(16, dt);
     if (!isCpu) match.tutorial.guarded = true;
   } else {
     walk(fighter, held, dt);
@@ -291,6 +293,6 @@ function walk(fighter, held, dt) {
     fighter.vx += (direction * speed - fighter.vx) * Math.min(1, dt * 18);
   } else {
     fighter.state = 'idle';
-    fighter.vx *= Math.exp(-15 * dt);
+    fighter.vx *= decay(15, dt);
   }
 }

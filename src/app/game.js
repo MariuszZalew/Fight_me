@@ -21,6 +21,7 @@ import { updateHud } from '../ui/hud.js';
 import { renderControls } from '../ui/controls-help.js';
 import * as menus from '../ui/menus.js';
 import { createFeedback } from './feedback.js';
+import { OnlinePlay } from './online.js';
 import { loadSave, persistSave } from './save.js';
 
 const RNG_SEED = 20261226;
@@ -63,6 +64,7 @@ export class Game {
       feedback: createFeedback(this),
       save: this.save,
     });
+    this.online = new OnlinePlay(this);
     this.bindInput();
     this.input.mode = this.match.mode;
     this.bindMenus();
@@ -116,6 +118,7 @@ export class Game {
   }
 
   selectMode(mode) {
+    if (mode !== 'online') this.online.closeRoom();
     this.match.mode = mode;
     this.input.mode = mode;
     this.updateMenuSelections();
@@ -163,11 +166,14 @@ export class Game {
     this.resize();
   }
 
+  // An online match starts from the lobby, and a rematch needs both players.
   startMatch() {
-    this.match.startMatch();
+    if (this.match.mode === 'online') this.online.requestRematch();
+    else this.match.startMatch();
   }
 
   toTitle() {
+    this.online.leaveMatch();
     this.match.showTitle();
   }
 
@@ -181,15 +187,20 @@ export class Game {
 
   togglePause() {
     if (this.match.screen !== 'fight' || this.match.phase === 'matchEnd') return;
-    this.setPaused(!this.match.paused);
+    this.setPaused(!(this.online.playing ? this.online.menuOpen : this.match.paused));
   }
 
   autoPause() {
+    if (this.online.playing) return;
     const { screen, paused, phase } = this.match;
     if (screen === 'fight' && !paused && phase !== 'matchEnd') this.setPaused(true);
   }
 
   setPaused(paused) {
+    if (this.online.playing) {
+      this.online.setMenuOpen(paused);
+      return;
+    }
     if (!this.match.setPaused(paused)) return;
     menus.setPauseVisible(this.match.paused);
     this.updateTouchVisibility();
@@ -199,7 +210,7 @@ export class Game {
 
   updateTouchVisibility() {
     const { screen, mode } = this.match;
-    menus.setTouchControlsVisible(screen === 'fight' && this.isTouch && mode === 'solo');
+    menus.setTouchControlsVisible(screen === 'fight' && this.isTouch && mode !== 'two');
   }
 
   resize() {
@@ -223,27 +234,34 @@ export class Game {
   // Hitstop freezes the simulation; otherwise it runs in fixed steps, slowed by slow motion.
   advance(dt) {
     const match = this.match;
-    if (match.hitstop > 0) {
-      match.hitstop -= dt;
+    const frozen = match.hitstop > 0;
+    if (this.online.playing) this.online.advance(dt);
+    else if (frozen) match.hitstop -= dt;
+    else this.advanceLocal(dt);
+    if (frozen) {
       this.cameraRig.decayTrauma(dt * 1.2);
     } else {
-      if (match.slowmoTimer > 0) {
-        match.slowmoTimer -= dt;
-        if (match.slowmoTimer <= 0) match.timeScale = 1;
-      }
-      this.accumulator += dt * match.timeScale;
-      let steps = 0;
-      while (this.accumulator >= STEP && steps < MAX_STEPS_PER_FRAME) {
-        match.step(STEP);
-        this.accumulator -= STEP;
-        steps++;
-      }
-      if (steps === MAX_STEPS_PER_FRAME) this.accumulator = 0;
       const scale = match.hitstop > 0 ? 0.05 : Math.max(0.45, match.timeScale);
       this.effects.update(dt * scale, this.stage.camera);
     }
     this.arena.update(match.time, dt * (match.slowmoTimer > 0 ? 0.5 : 1));
     this.timeVisual += dt * (match.timeScale > 0.5 ? 1 : 0.4);
+  }
+
+  advanceLocal(dt) {
+    const match = this.match;
+    if (match.slowmoTimer > 0) {
+      match.slowmoTimer -= dt;
+      if (match.slowmoTimer <= 0) match.timeScale = 1;
+    }
+    this.accumulator += dt * match.timeScale;
+    let steps = 0;
+    while (this.accumulator >= STEP && steps < MAX_STEPS_PER_FRAME) {
+      match.step(STEP);
+      this.accumulator -= STEP;
+      steps++;
+    }
+    if (steps === MAX_STEPS_PER_FRAME) this.accumulator = 0;
   }
 
   updateVisuals(dt) {

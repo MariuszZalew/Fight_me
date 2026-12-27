@@ -67,6 +67,7 @@ export function createFakeGame() {
         fighter(1, 2, { name: 'RAZ', title: 'CRIMSON WRAITH', color: 0xff4b24, stats }),
       ],
     },
+    online: { localId: null },
     save: { bestCombo: 0, wins: 0 },
     persist: record('persist'),
     updateTouchVisibility: record('updateTouchVisibility'),

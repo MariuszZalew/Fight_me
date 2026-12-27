@@ -28,16 +28,12 @@ function updateBars(fighter, dt) {
   const player = fighter.id + 1;
   // The ghost bar trails the health: it waits after a hit, then drains.
   if (fighter.hp < fighter.ghostHp) {
-    if (fighter.ghostDelay <= 0 && fighter.ghostHp === fighter.lastGhostHp) {
-      fighter.ghostDelay = 0.42;
-    }
     fighter.ghostDelay -= dt;
     if (fighter.ghostDelay <= 0) fighter.ghostHp = Math.max(fighter.hp, fighter.ghostHp - dt * 420);
   } else {
     fighter.ghostHp = fighter.hp;
     fighter.ghostDelay = 0.42;
   }
-  fighter.lastGhostHp = fighter.ghostHp;
   byId(`p${player}-hp`).style.transform = `scaleX(${(fighter.hp / MAX_HP).toFixed(4)})`;
   byId(`p${player}-ghost`).style.transform = `scaleX(${(fighter.ghostHp / MAX_HP).toFixed(4)})`;
   byId(`p${player}-fury`).style.transform = `scaleX(${(fighter.fury / MAX_FURY).toFixed(4)})`;

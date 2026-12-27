@@ -68,7 +68,7 @@ describe('projectiles', () => {
     shot.x = 2.3;
     updateProjectiles(match, STEP);
     expect(shot.active).toBe(true);
-    expect([shot.owner, shot.life, shot.color]).toEqual([1, 1.6, p1.color]);
+    expect([shot.owner, shot.life, shot.color]).toEqual([1, 1.6, p2.color]);
     expect(shot.vx).toBe(-16.5 * 1.4);
     expect(shot.x).toBe(2.3 + 16.5 * STEP - 0.95);
     expect(p1.state).toBe('idle');
@@ -112,6 +112,16 @@ describe('projectiles', () => {
     updateProjectiles(match, STEP);
     expect(shot.active).toBe(false);
     expect(calls('projectileExploded')).toEqual([[shot, false]]);
+  });
+
+  test.each(['roundEnd', 'matchEnd'])('hits nobody once the round is decided (%s)', (phase) => {
+    const { match, p1, p2 } = duel();
+    spawnProjectile(match, p1);
+    const shot = match.projectiles[0];
+    shot.x = 2.3;
+    match.phase = phase;
+    updateProjectiles(match, STEP);
+    expect([shot.active, p2.hp]).toEqual([true, 1000]);
   });
 
   test('a full pool spawns nothing', () => {
